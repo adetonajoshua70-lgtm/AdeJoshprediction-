@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX // BIG, LOCAL &amp; NATIONAL LEAGUES LIVE PREDICTOR</title>
+  <style>
+    :root {
+      --bg-void: #050505;
+      --bg-panel: #0d0d0d;
+      --bg-card: #141414;
+      --bg-hover: #1c1c1c;
+      --ink-white: #ffffff;
+      --ink-gray: #a8a8a8;
+      --ink-dim: #666666;
+      --line: #242424;
+      --line-bold: #ffffff;
+      --green: #16c784;
+      --amber: #f5b700;
+      --blue: #3898ff;
+      --red: #ea3943;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-void);
+      color: var(--ink-white);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(5, 5, 5, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-wrap {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo-row { display: flex; align-items: center; gap: 12px; }
+
+    .logo-badge {
+      background: var(--ink-white);
+      color: var(--bg-void);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.12em;
+    }
+
+    .logo-title { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; }
+    .logo-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-gray); }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1.6s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      color: var(--ink-white);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover { background: var(--bg-hover); border-color: #4a4a4a; }
+    .btn-white, .btn-active { background: var(--ink-white); color: var(--bg-void); border-color: var(--ink-white); }
+
+    .division-bar { background: #0a0a0a; border-bottom: 1px solid var(--line); }
+
+    .division-wrap {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) { .division-wrap { grid-template-columns: 1fr; } }
+
+    .div-tab {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px 15px;
+      text-align: left;
+      color: var(--ink-gray);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .div-tab:hover { border-color: #555; color: var(--ink-white); background: var(--bg-hover); }
+    .div-tab.active { background: var(--ink-white); color: var(--bg-void); border-color: var(--ink-white); }
+
+    .div-tab-title { font-size: 13px; font-weight: 900; letter-spacing: 0.03em; text-transform: uppercase; }
+    .div-tab-sub { font-family: var(--mono); font-size: 10.5px; opacity: 0.8; margin-top: 2px; }
+
+    .div-tab-count {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .div-tab.active .div-tab-count { background: rgba(0, 0, 0, 0.14); color: var(--bg-void); }
+
+    .cal-bar { background: var(--bg-panel); border-bottom: 1px solid var(--line); }
+
+    .cal-wrap {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+    }
+
+    .date-pills { display: flex; gap: 6px; }
+
+    .d-pill {
+      min-width: 68px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      background: var(--bg-void);
+      border: 1px solid var(--line);
+      color: var(--ink-gray);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .d-pill:hover { color: var(--ink-white); border-color: #555; }
+    .d-pill.active { background: var(--ink-white); color: var(--bg-void); border-color: var(--ink-white); }
+    .d-pill .wk { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; }
+    .d-pill .dt { font-family: var(--mono); font-size: 12px; font-weight: 800; margin-top: 1px; }
+
+    .cal-picker { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cal-picker label { font-family: var(--mono); font-size: 11px; color: var(--ink-gray); text-transform: uppercase; }
+
+    input[type="date"] {
+      background: var(--bg-void);
+      color: var(--ink-white);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+    .main-grid {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 430px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1240px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .box { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+
+    .box-head {
+      padding: 11px 14px;
+      background: #101010;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .box-title { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.09em; }
+    .box-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-gray); }
+
+    .lg-search { padding: 8px; border-bottom: 1px solid var(--line); }
+    .lg-list { padding: 8px; display: flex; flex-direction: column; gap: 3px; max-height: 74vh; overflow-y: auto; }
+
+    .lg-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-gray);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .lg-btn:hover { background: var(--bg-hover); color: var(--ink-white); }
+    .lg-btn.active { background: var(--ink-white); color: var(--bg-void); font-weight: 900; }
+
+    .lg-name-wrap { display: flex; flex-direction: column; overflow: hidden; }
+    .lg-name-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lg-tag { font-family: var(--mono); font-size: 9.5px; opacity: 0.7; }
+
+    .lg-cnt {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .lg-btn.active .lg-cnt { background: rgba(0, 0, 0, 0.16); color: var(--bg-void); }
+
+    .center { display: flex; flex-direction: column; gap: 14px; }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 650px) { .stats-4 { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-card { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+    .stat-lbl { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ink-gray); letter-spacing: 0.06em; }
+    .stat-num { font-family: var(--mono); font-size: 20px; font-weight: 900; margin-top: 4px; }
+
+    .toolbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .search-input {
+      background: var(--bg-void);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 6px 10px;
+      color: var(--ink-white);
+      font-size: 12px;
+      min-width: 205px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--ink-white); }
+
+    .m-group { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+
+    .m-group-head {
+      padding: 9px 14px;
+      background: #121212;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-pill { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 3px; margin-left: 8px; font-weight: 800; }
+    .cat-big { background: #1e1e1e; color: #ffffff; border: 1px solid #444; }
+    .cat-local { background: rgba(245, 183, 0, 0.14); color: var(--amber); border: 1px solid rgba(245, 183, 0, 0.35); }
+    .cat-national { background: rgba(56, 152, 255, 0.14); color: var(--blue); border: 1px solid rgba(56, 152, 255, 0.35); }
+
+    .m-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 190px 105px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .m-row:last-child { border-bottom: none; }
+    .m-row:hover { background: var(--bg-hover); }
+    .m-row.active { background: #1a1a1a; box-shadow: inset 3px 0 0 var(--ink-white); }
+
+    @media (max-width: 820px) {
+      .m-row { grid-template-columns: 64px minmax(0, 1fr); }
+      .m-pred, .m-right {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px dashed #222;
+        padding-top: 6px;
+      }
+    }
+
+    .st-live { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    .st-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.3s infinite; }
+    .st-ft { color: var(--ink-dim); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .st-ns { color: var(--ink-gray); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+
+    .teams-stack { display: flex; flex-direction: column; gap: 4px; }
+    .t-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .t-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-score { font-family: var(--mono); font-size: 13px; font-weight: 900; min-width: 18px; text-align: right; }
+
+    .m-pred { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .main-pick { background: var(--ink-white); color: var(--bg-void); font-family: var(--mono); font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 3px; text-align: right; }
+    .sub-pick { font-family: var(--mono); font-size: 10.5px; color: var(--ink-gray); text-align: right; }
+
+    .m-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .prob-pill { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--green); }
+
+    .right-pane { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 72px; }
+    @media (max-width: 1240px) { .right-pane { position: static; } }
+
+    .insp-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .score-banner { background: var(--bg-void); border: 1px solid var(--line); border-radius: 4px; padding: 12px; }
+    .score-teams { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 800; }
+    .big-sc { font-family: var(--mono); font-size: 18px; font-weight: 900; background: var(--ink-white); color: var(--bg-void); padding: 3px 10px; border-radius: 4px; }
+
+    .xg-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: var(--mono); font-size: 11px; }
+    .xg-cell { background: var(--bg-void); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .markets-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+    .markets-table th, .markets-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    .markets-table th { color: var(--ink-gray); font-size: 10px; text-transform: uppercase; background: #101010; }
+    .markets-table tr.top-row { background: #1b1b1b; color: var(--ink-white); font-weight: 800; }
+
+    .thoughts-box {
+      background: var(--bg-void);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--ink-white);
+      border-radius: 4px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .thoughts-title { font-family: var(--mono); font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--ink-white); letter-spacing: 0.06em; }
+    .thoughts-text { font-size: 12.5px; color: #dcdcdc; line-height: 1.55; }
+
+    .slip-row { padding: 9px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+    .slip-row:last-child { border-bottom: none; }
+    .empty-msg { padding: 28px 16px; text-align: center; color: var(--ink-gray); font-size: 12.5px; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--ink-white);
+      color: var(--bg-void);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 10px 14px;
+      border-radius: 4px;
+      z-index: 250;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.18s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-wrap">
+      <div class="logo-row">
+        <div class="logo-badge">APEX // 3-TIER</div>
+        <div>
+          <div class="logo-title">BIG, LOCAL &amp; NATIONAL LEAGUES PREDICTOR</div>
+          <div class="logo-sub" id="sourceStatusLine">SEPARATING BIG LEAGUES, LOCAL CLUB LEAGUES &amp; NATIONAL TEAMS...</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="live-badge"><span class="dot"></span><span id="clockLabel">SYNCING</span></div>
+        <button class="btn" id="btnSyncNow">↻ Sync All 3 Tiers</button>
+        <button class="btn btn-white" id="btnBuildDailySlip">★ Slip (Current Section)</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="division-bar">
+    <div class="division-wrap">
+      <button class="div-tab active" data-div="BIG">
+        <div>
+          <div class="div-tab-title">1. Big Leagues</div>
+          <div class="div-tab-sub">EPL, La Liga, Serie A, Bundesliga, Ligue 1, UCL/UEL</div>
+        </div>
+        <span class="div-tab-count" id="tabCountBig">0</span>
+      </button>
+      <button class="div-tab" data-div="LOCAL">
+        <div>
+          <div class="div-tab-title">2. Local &amp; Domestic Leagues</div>
+          <div class="div-tab-sub">2nd/3rd/4th Tiers, Domestic Cups &amp; Regional Club Leagues</div>
+        </div>
+        <span class="div-tab-count" id="tabCountLocal">0</span>
+      </button>
+      <button class="div-tab" data-div="NATIONAL">
+        <div>
+          <div class="div-tab-title">3. National Team Leagues</div>
+          <div class="div-tab-sub">World Cup, Qualifiers, Nations League, AFCON, EURO, Copa</div>
+        </div>
+        <span class="div-tab-count" id="tabCountNational">0</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="cal-bar">
+    <div class="cal-wrap">
+      <div class="date-pills" id="datePills"></div>
+      <div class="cal-picker">
+        <label for="dateInput">Calendar:</label>
+        <input type="date" id="dateInput" />
+        <button class="btn" id="btnJumpToday">Today</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-grid">
+    <aside class="box">
+      <div class="box-head">
+        <span class="box-title" id="sidebarSectionTitle">Big Leagues List</span>
+        <span class="box-meta" id="compCountLabel">0</span>
+      </div>
+      <div class="lg-search">
+        <input type="text" class="search-input" style="width:100%; min-width:0;" id="leagueQuickSearch" placeholder="Filter leagues in section..." />
+      </div>
+      <div class="lg-list" id="leagueSidebar"></div>
+    </aside>
+
+    <section class="center">
+      <div class="stats-4">
+        <div class="stat-card"><div class="stat-lbl" id="statSectionLbl">Big League Games</div><div class="stat-num" id="statSectionTotal">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Live in Section</div><div class="stat-num" id="statSectionLive" style="color: var(--green);">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Upcoming in Section</div><div class="stat-num" id="statSectionNS">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">All 3 Tiers Total</div><div class="stat-num" id="statGlobalAll">0</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-btns" id="statusFilterGroup">
+          <button class="btn btn-active" data-st="ALL">All in Section</button>
+          <button class="btn" data-st="LIVE">● Live Now</button>
+          <button class="btn" data-st="NS">Upcoming</button>
+          <button class="btn" data-st="FT">Finished</button>
+        </div>
+        <input type="text" class="search-input" id="searchBox" placeholder="Search team, country, or market..." />
+      </div>
+
+      <div id="matchesListContainer"><div class="box empty-msg">Loading &amp; separating Big Leagues, Local Leagues, and National Team matches...</div></div>
+    </section>
+
+    <aside class="right-pane">
+      <div class="box">
+        <div class="box-head">
+          <span class="box-title">Match Thoughts &amp; Betting Markets</span>
+          <span class="box-meta" id="inspBadge">POISSON + xG</span>
+        </div>
+        <div class="insp-wrap" id="inspectorContainer"><div class="empty-msg">Select any match to inspect its tailored prediction thoughts and markets.</div></div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <span class="box-title">Daily Slip</span>
+          <span class="box-meta" id="slipLegsCount">0 LEGS</span>
+        </div>
+        <div id="slipListContainer"><div class="empty-msg" style="padding:16px;">Click <strong>Slip (Current Section)</strong> or add any pick.</div></div>
+        <div style="padding:12px 14px; background:#101010; border-top:1px so
